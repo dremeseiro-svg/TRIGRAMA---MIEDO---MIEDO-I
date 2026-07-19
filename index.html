@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>TRIGRAMA MIEDO - EL MIEDO I</title>
+    <link href="https://fonts.googleapis.com/css2?family=Lato:wght@300;400;700&family=Playfair+Display:ital@0;1&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #ffffff;
+            --text-color: #000000;
+            --accent-color: #555555;
+            --overlay-bg: rgba(255, 255, 255, 0.98);
+        }
+
+        body, html {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0; padding: 0;
+            font-family: 'Lato', sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* --- VISOR MAESTRO --- */
+        #visor-overlay {
+            display: none; position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: var(--overlay-bg); z-index: 99999;
+            flex-direction: column; justify-content: center; align-items: center;
+        }
+        
+        .btn-close-top {
+            position: absolute; top: 30px; right: 30px;
+            background: none; border: none; font-size: 2.5rem;
+            cursor: pointer; color: #000; z-index: 100001; font-weight: 200;
+        }
+
+        .visor-content { width: 95vw; max-width: 1000px; display: flex; flex-direction: column; justify-content: center; align-items: center; }
+        #visor-title { font-family: 'Playfair Display', serif; font-weight: bold; letter-spacing: 3px; text-transform: uppercase; margin-bottom: 20px; font-size: 0.9rem; }
+        .img-visor-wrapper { position: relative; display: inline-block; margin-bottom: 20px; }
+        #visor-img { max-height: 70vh; width: auto; max-width: 100%; box-shadow: 0 15px 50px rgba(0,0,0,0.1); }
+        .fs-btn { position: absolute; top: 10px; right: 10px; background: rgba(255,255,255,0.7); border: none; width: 35px; height: 35px; border-radius: 4px; cursor: pointer; display: flex; justify-content: center; align-items: center; }
+        #visor-text { font-family: 'Playfair Display', serif; font-style: italic; font-size: 1.1rem; text-align: center; max-width: 600px; margin-bottom: 25px; line-height: 1.4; }
+        .nav-controls { display: flex; gap: 60px; margin-bottom: 30px; }
+        .nav-btn { background: none; border: 1px solid #ddd; border-radius: 50%; width: 45px; height: 45px; cursor: pointer; display: flex; justify-content: center; align-items: center; font-size: 1.2rem;}
+
+        /* --- DOCUMENTO Y CONTROL DE IMAGEN --- */
+        .container { width: 100%; margin: 0 auto; }
+        .page-wrapper { 
+            width: 100%; min-height: 100vh; display: flex; flex-direction: column; justify-content: center; align-items: center; 
+            padding: 80px 0; box-sizing: border-box; position: relative; page-break-after: always; text-align: center;
+        }
+
+        .img-box { width: 100%; display: flex; justify-content: center; margin: 20px 0 40px 0; cursor: zoom-in; }
+        .watermark-container { position: relative; display: flex; max-width: 90%; }
+        .main-img { max-height: 80vh; max-width: 100%; width: auto; height: auto; box-shadow: 0 10px 30px rgba(0,0,0,0.06); display: block; }
+        
+        .watermark {
+            position: absolute; bottom: 12px; right: 15px; font-family: 'Lato', sans-serif; font-size: 9px; 
+            color: rgba(255, 255, 255, 0.4); letter-spacing: 1.5px; text-transform: uppercase; pointer-events: none; white-space: nowrap; z-index: 10;
+        }
+
+        .narrative-text-main { max-width: 550px; font-family: 'Playfair Display', serif; font-style: italic; font-size: 1.15rem; line-height: 1.5; margin: 0 20px 40px 20px; }
+        .narrative-text-sub { max-width: 550px; font-family: 'Playfair Display', serif; font-style: italic; font-size: 1.05rem; line-height: 1.5; margin: 10px 20px 0 20px; }
+        
+        /* --- BLOQUE CURATORIAL --- */
+        .curatorial-block { max-width: 600px; text-align: justify; padding: 0 30px; margin-top: 20px; }
+        .curatorial-title { font-family: 'Playfair Display', serif; font-size: 1.4rem; letter-spacing: 2px; text-align: center; margin-bottom: 25px; text-transform: uppercase; }
+        .curatorial-text { font-family: 'Playfair Display', serif; font-style: italic; font-size: 1.05rem; line-height: 1.6; color: #111; text-indent: 30px; margin-bottom: 15px; }
+
+        .dedicatoria { font-family: 'Lato', sans-serif; font-size: 0.65rem; letter-spacing: 1px; margin-top: 10px; text-align: right; color: var(--accent-color); }
+        .page-number { position: absolute; bottom: 30px; right: 40px; font-size: 0.6rem; color: #999; letter-spacing: 2px; }
+
+        /* --- BOTÓN GENERAR PDF --- */
+        .btn-pdf-container { margin: 40px 0; }
+        .btn-pdf {
+            background: #000; color: #fff; border: none; padding: 12px 30px;
+            font-family: 'Lato', sans-serif; font-size: 0.7rem; letter-spacing: 3px;
+            text-transform: uppercase; cursor: pointer; transition: 0.3s;
+        }
+        .btn-pdf:hover { background: #333; letter-spacing: 4px; }
+
+        footer a { color: #000; text-decoration: none; border-bottom: 0.5px solid transparent; transition: 0.3s; }
+        footer a:hover { border-bottom: 0.5px solid #000; }
+
+        @media print {
+            @page { margin: 0; size: A4 portrait; }
+            #visor-overlay, .btn-pdf-container, .fs-btn { display: none !important; }
+            .page-wrapper { height: 100vh !important; padding: 40px 0 !important; page-break-inside: avoid; }
+            .main-img { max-height: 75vh !important; }
+            .watermark { color: rgba(0, 0, 0, 0.3) !important; }
+            .curatorial-block { max-width: 85% !important; }
+        }
+    </style>
+</head>
+<body>
+
+<div id="visor-overlay">
+    <button class="btn-close-top" onclick="closeVisor()">&times;</button>
+    <div class="visor-content">
+        <div id="visor-title"></div>
+        <div class="img-visor-wrapper">
+            <img id="visor-img" src="" alt="">
+            <button class="fs-btn" onclick="toggleFullScreen()">
+                <svg width="18" height="18" viewBox="0 0 24 24"><path d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"/></svg>
+            </button>
+        </div>
+        <div id="visor-text"></div>
+        <div class="nav-controls">
+            <button class="nav-btn" onclick="changeImg(-1)">&#10094;</button>
+            <button class="nav-btn" onclick="changeImg(1)">&#10095;</button>
+        </div>
+    </div>
+</div>
+
+<div class="container">
+    <!-- PORTADA -->
+    <section class="page-wrapper">
+        <h2 style="font-family: 'Playfair Display'; letter-spacing: 4px;">TRIGRAMA VIII</h2>
+        <h3 style="letter-spacing: 5px; font-weight: 300; color: #666; margin-bottom: 40px;">EL MIEDO</h3>
+        <div class="img-box" onclick="openVisor(0)">
+            <div class="watermark-container">
+                <img src="portada.jpg" class="main-img" alt="Portada">
+                <div class="watermark">© Daniel Remeseiro</div>
+            </div>
+        </div>
+        <div class="page-number">01</div>
+    </section>
+
+    <!-- IMAGEN 1 -->
+    <section class="page-wrapper">
+        <div style="font-family: 'Playfair Display'; font-weight: bold; letter-spacing: 4px; text-transform: uppercase; margin-bottom: 30px;">MIEDO I</div>
+        <div class="img-box" onclick="openVisor(1)">
+            <div class="watermark-container">
+                <img src="image1.jpg" class="main-img" alt="I">
+                <div class="watermark">© Daniel Remeseiro</div>
+            </div>
+        </div>
+        <div class="page-number">02</div>
+    </section>
+
+    <!-- IMAGEN 2 -->
+    <section class="page-wrapper">
+        <div style="font-family: 'Playfair Display'; font-weight: bold; letter-spacing: 4px; text-transform: uppercase; margin-bottom: 30px;">MIEDO II</div>
+        <div class="img-box" onclick="openVisor(2)">
+            <div class="watermark-container">
+                <img src="image2.jpg" class="main-img" alt="II">
+                <div class="watermark">© Daniel Remeseiro</div>
+            </div>
+        </div>
+        <div class="page-number">03</div>
+    </section>
+
+    <!-- IMAGEN 3 -->
+    <section class="page-wrapper">
+        <div style="font-family: 'Playfair Display'; font-weight: bold; letter-spacing: 4px; text-transform: uppercase; margin-bottom: 30px;">MIEDO III</div>
+        <div class="img-box" onclick="openVisor(3)">
+            <div class="watermark-container">
+                <img src="image3.jpg" class="main-img" alt="III">
+                <div class="watermark">© Daniel Remeseiro</div>
+            </div>
+        </div>
+        <div class="page-number">04</div>
+    </section>
+
+    <!-- TEXTO CURATORIAL -->
+    <section class="page-wrapper">
+        <div class="curatorial-block">
+            <h4 class="curatorial-title">El Umbral Opaco: Anatomía del Silencio Cotidiano</h4>
+            <p class="curatorial-text">
+                Vivimos sumergidos en una paradoja tecnocrática: nunca antes dispusimos de tantos canales de comunicación y, al mismo tiempo, nunca hemos caminado tan a ciegas. El miedo contemporáneo ya no nace de fantasmas abstractos o de amenazas mitológicas; surge de la sospecha sistemática de que aquello que altera radicalmente nuestras vidas —desde las microdecisiones diarias hasta los giros geopolíticos más complejos— ocurre a espaldas de nuestra comprensión, envuelto en una deliberada falta de información.
+            </p>
+            <p class="curatorial-text">
+                En esta serie mediante la técnica BULD, confrontamos visualmente ese estado de desamparo cognitivo. A través del movimiento inducido en la cámara (ICM), las figuras pierden su nitidez orgánica para convertirse en vectores de una ansiedad invisible. El cerebro se expone como un tejido vulnerable, atrapado por etiquetas y conceptos dinámicos ("el miedo", "duración") que operan como mordazas o pantallas de distracción.
+            
+			La repetición de la figura cerebral, pero esta vez el cartel de "el miedo" se duplica y se deforma tridimensionalmente por el efecto del barrido mecánico del obturador (ICM). La saturación mental absoluta generada por la opacidad institucional y del entorno.</p>
+            <p class="curatorial-text">
+				
+                Las imágenes no buscan ilustrar el temor, sino cartografiar su síntoma principal: la desposesión de la forma provocada por el secreto. No saber qué estamos viviendo, ni por qué lo cotidiano se ha vuelto hostil, transforma la existencia en un escenario de estática pura; un rumor sordo donde el individuo se retira a la sombra, consciente de que la verdad le ha sido sutilmente denegada.
+            </p>
+            <div class="dedicatoria" style="margin-top: 30px;">Daniel Remeseiro</div>
+        </div>
+        <div class="page-number">05</div>
+    </section>
+
+    <!-- CIERRE TÉCNICO Y FOOTER -->
+    <section class="page-wrapper" style="page-break-after: avoid;">
+        <h3 style="letter-spacing: 4px;">Técnica BULD</h3>
+        <p style="font-size: 0.75rem; color: #555; line-height: 1.6;">
+            Fotografía digital de larga exposición (ICM).<br>
+            <strong>SONY ILCE-6000 | MODO BULB Obturador en modo B</strong>
+        </p>
+
+        <div class="btn-pdf-container">
+            <button class="btn-pdf" onclick="window.print()">Generar PDF</button>
+        </div>
+        
+        <footer style="margin-top: 40px; width: 80%; border-top: 1px solid #eee; padding-top: 20px;">
+            <div style="font-size: 0.6rem; color: #666; text-transform: uppercase; letter-spacing: 1px; line-height: 1.8;">
+                <a href="mailto:dremeseiro@gmail.com">dremeseiro@gmail.com</a> | 
+                <a href="https://wa.me/34600000000" target="_blank">WhatsApp</a> | 
+                <a href="https://www.danielremeseiro.es" target="_blank">www.danielremeseiro.es</a><br>
+                © Daniel Remeseiro · PROYECTO BULD TRIGRAMA - MIEDO - MIEDO I· Julio 2026<br>
+                A CORUÑA, GALICIA.
+            </div>
+        </footer>
+        <div class="page-number">06</div>
+    </section>
+</div>
+
+<script>
+    const galleryData = [
+        { src: "portada.jpg", title: "PORTADA", text: "Trigrama VIII - El Miedo" },
+        { src: "image1.jpg", title: "MIEDO I", text: "Fotografía digital de larga exposición (ICM)." },
+        { src: "image2.jpg", title: "MIEDO II", text: "Fotografía digital de larga exposición (ICM)." },
+        { src: "image3.jpg", title: "MIEDO III", text: "Fotografía digital de larga exposición (ICM)." }
+    ];
+
+    let currentIndex = 0;
+    function openVisor(index) { currentIndex = index; updateVisor(); document.getElementById('visor-overlay').style.display = 'flex'; document.body.style.overflow = 'hidden'; }
+    function closeVisor() { document.getElementById('visor-overlay').style.display = 'none'; document.body.style.overflow = 'auto'; if (document.fullscreenElement) document.exitFullscreen(); }
+    function changeImg(step) { currentIndex = (currentIndex + step + galleryData.length) % galleryData.length; updateVisor(); }
+    function updateVisor() { const data = galleryData[currentIndex]; document.getElementById('visor-img').src = data.src; document.getElementById('visor-title').innerText = data.title; document.getElementById('visor-text').innerText = data.text; }
+    function toggleFullScreen() { const img = document.getElementById("visor-img"); if (!document.fullscreenElement) img.requestFullscreen(); else document.exitFullscreen(); }
+
+    document.addEventListener('keydown', (e) => {
+        if (document.getElementById('visor-overlay').style.display === 'flex') {
+            if (e.key === "Escape") closeVisor();
+            if (e.key === "ArrowRight") changeImg(1);
+            if (e.key === "ArrowLeft") changeImg(-1);
+        }
+    });
+</script>
+</body>
+</html>
